@@ -1,0 +1,6 @@
+node_modules/
+performance-reports/
+.DS_Store
+Thumbs.db
+*.log
+.env
