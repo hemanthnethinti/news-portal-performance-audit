@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Read the full article on NexusNews — in-depth reporting and analysis." />
+  <title>Article — NexusNews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────────────── -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav__inner">
+      <a href="/articles" class="nav__brand" aria-label="NexusNews home">
+        <span class="nav__brand-icon" aria-hidden="true">📰</span>
+        <span class="nav__brand-text">Nexus<span class="nav__brand-dot">News</span></span>
+      </a>
+      <div class="nav__links" role="menubar">
+        <a href="/articles" class="nav__link" role="menuitem">Home</a>
+        <a href="/articles" class="nav__link" role="menuitem">World</a>
+        <a href="/articles" class="nav__link" role="menuitem">Technology</a>
+        <a href="/articles" class="nav__link" role="menuitem">Science</a>
+      </div>
+      <a href="/articles" class="nav__cta">Subscribe</a>
+    </div>
+  </nav>
+
+  <!-- ── Main Article ─────────────────────────────────────────── -->
+  <main id="main-content" class="container">
+    <!-- Back link — rendered by JS but available in DOM immediately via shell -->
+    <a
+      href="/articles"
+      class="detail-back"
+      id="back-to-articles"
+      data-testid="back-to-articles"
+      aria-label="Back to articles list"
+    >
+      ← Back to Articles
+    </a>
+
+    <div class="detail-layout" id="detail-layout">
+
+      <!-- Primary article column -->
+      <article id="article-main" aria-label="Article content">
+
+        <!-- Category badge -->
+        <div id="article-category" class="detail-category" aria-label="Article category">
+          Loading…
+        </div>
+
+        <!-- Title -->
+        <h1
+          id="article-title"
+          class="detail-title"
+          data-testid="article-title"
+        >Loading article…</h1>
+
+        <!-- Byline -->
+        <div class="detail-byline" id="detail-byline" aria-label="Article metadata">
+          <div class="detail-byline__item">
+            <span class="detail-byline__label" aria-hidden="true">✍</span>
+            <span
+              id="article-author"
+              data-testid="article-author"
+              aria-label="Author"
+            >—</span>
+          </div>
+          <div class="detail-byline__item">
+            <span class="detail-byline__label" aria-hidden="true">📅</span>
+            <time
+              id="article-date"
+              data-testid="article-date"
+              aria-label="Published date"
+            >—</time>
+          </div>
+          <div class="detail-byline__item">
+            <span class="detail-byline__label" aria-hidden="true">⏱</span>
+            <span id="article-read-time" aria-label="Read time">—</span>
+          </div>
+        </div>
+
+        <!-- Featured image -->
+        <img
+          id="article-featured-image"
+          data-testid="article-featured-image"
+          class="detail-featured-img"
+          src=""
+          alt="Article featured image"
+          width="800"
+          height="450"
+        />
+
+        <!-- Article body -->
+        <div
+          id="article-content"
+          class="detail-content"
+          data-testid="article-content"
+          aria-label="Article body text"
+        >
+          <!-- Paragraphs injected by JS -->
+        </div>
+
+      </article>
+
+      <!-- Sidebar -->
+      <aside class="detail-sidebar" aria-label="Related articles">
+        <div class="sidebar-card">
+          <h2 class="sidebar-card__title">Related Stories</h2>
+          <div id="related-articles" aria-live="polite">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <h2 class="sidebar-card__title">Newsletter</h2>
+          <p style="font-size:0.87rem; color: var(--clr-text-secondary); line-height:1.6; margin-bottom:14px;">
+            Get the day's top stories delivered to your inbox every morning.
+          </p>
+          <input
+            type="email"
+            placeholder="Your email address"
+            aria-label="Email address for newsletter"
+            style="width:100%;padding:10px 14px;background:var(--clr-bg-surface);border:1px solid var(--clr-border);border-radius:var(--radius-sm);color:var(--clr-text-primary);font-family:inherit;font-size:0.88rem;outline:none;margin-bottom:10px;"
+          />
+          <button
+            style="width:100%;padding:10px;background:linear-gradient(135deg,var(--clr-accent),#e8650a);border-radius:var(--radius-sm);font-weight:600;font-size:0.88rem;color:#0b0e17;"
+            aria-label="Subscribe to newsletter"
+          >
+            Subscribe
+          </button>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────────────── -->
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <span class="footer__brand">NexusNews</span>
+      <span class="footer__copy">© 2026 NexusNews. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="/js/article.js" defer></script>
+</body>
+</html>
