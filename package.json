@@ -1,0 +1,30 @@
+{
+  "name": "news-portal-performance-audit",
+  "version": "1.0.0",
+  "description": "A multi-page news portal with automated Lighthouse performance testing suite",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test:functional": "node tests/functional/runner.js",
+    "test:performance": "node tests/performance/lighthouse-articles.test.js && node tests/performance/lighthouse-detail.test.js",
+    "test:all": "npm run test:functional && npm run test:performance"
+  },
+  "keywords": [
+    "news",
+    "portal",
+    "performance",
+    "lighthouse",
+    "puppeteer",
+    "core-web-vitals"
+  ],
+  "author": "News Portal Dev",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "lighthouse": "^11.4.0",
+    "puppeteer": "^24.15.0"
+  }
+}
