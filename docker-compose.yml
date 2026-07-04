@@ -1,0 +1,58 @@
+version: '3.9'
+
+# ─── Services ─────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Production app ──────────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      target: app          # uses the lean Alpine stage
+    image: nexusnews:latest
+    container_name: nexusnews-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/articles"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ── Automated test runner ───────────────────────────────────────────────────
+  # Runs the full suite (functional + performance) against the running app.
+  # Usage: docker compose run --rm tests
+  tests:
+    build:
+      context: .
+      target: test         # uses the full Debian + Chromium stage
+    image: nexusnews:test
+    container_name: nexusnews-tests
+    environment:
+      - APP_URL=http://app:3000
+      - NODE_ENV=test
+      # Tell Puppeteer to use the system Chromium installed in the image
+      - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      # Mount performance-reports so reports are accessible on the host
+      - ./performance-reports:/app/performance-reports
+    command: >
+      sh -c "
+        echo '📋 Waiting for app to be ready…' &&
+        sleep 3 &&
+        echo '🧪 Running functional tests…' &&
+        node tests/functional/runner.js &&
+        echo '🔦 Running Lighthouse audits…' &&
+        node tests/performance/lighthouse-articles.test.js &&
+        node tests/performance/lighthouse-detail.test.js
+      "
+    profiles:
+      - testing             # only starts when: docker compose --profile testing up

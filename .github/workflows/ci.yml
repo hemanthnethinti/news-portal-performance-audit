@@ -1,0 +1,248 @@
+name: CI — NexusNews Performance Audit
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Job 1: Lint & static checks ────────────────────────────────────────────
+  lint:
+    name: Lint & Static Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check required files exist
+        run: |
+          echo "Checking project structure..."
+          test -f server.js               && echo "✅ server.js"
+          test -f data/articles.js        && echo "✅ data/articles.js"
+          test -d public/css              && echo "✅ public/css/"
+          test -d public/js               && echo "✅ public/js/"
+          test -f public/articles.html    && echo "✅ public/articles.html"
+          test -f public/article.html     && echo "✅ public/article.html"
+          test -f public/search.html      && echo "✅ public/search.html"
+          test -d tests/performance       && echo "✅ tests/performance/"
+          test -f tests/performance/lighthouse-articles.test.js && echo "✅ lighthouse-articles.test.js"
+          test -f tests/performance/lighthouse-detail.test.js   && echo "✅ lighthouse-detail.test.js"
+          test -d tests/functional        && echo "✅ tests/functional/"
+          test -f README.md               && echo "✅ README.md"
+          test -f ARCHITECTURE.md         && echo "✅ ARCHITECTURE.md"
+
+      - name: Verify article count in mock data
+        run: |
+          node -e "
+            const articles = require('./data/articles');
+            if (!Array.isArray(articles)) { console.error('articles.js must export an array'); process.exit(1); }
+            if (articles.length < 20) { console.error('Need at least 20 articles, got ' + articles.length); process.exit(1); }
+            const shortContent = articles.filter(a => (a.content || '').length < 500);
+            if (shortContent.length > 0) { console.error('Articles with <500 char content: ' + shortContent.map(a=>a.id)); process.exit(1); }
+            console.log('✅ ' + articles.length + ' articles, all with 500+ char content');
+          "
+
+      - name: Verify data-testid attributes in HTML
+        run: |
+          node -e "
+            const fs = require('fs');
+            const checks = [
+              ['public/articles.html', ['data-testid=\"articles-list\"', 'data-testid=\"search-input\"', 'data-testid=\"search-button\"']],
+              ['public/article.html',  ['data-testid=\"article-title\"', 'data-testid=\"article-author\"', 'data-testid=\"article-date\"', 'data-testid=\"article-content\"', 'data-testid=\"article-featured-image\"', 'data-testid=\"back-to-articles\"']],
+              ['public/search.html',   ['data-testid=\"search-results-list\"', 'data-testid=\"search-query-display\"', 'data-testid=\"results-count\"']],
+            ];
+            let ok = true;
+            for (const [file, attrs] of checks) {
+              const html = fs.readFileSync(file, 'utf8');
+              for (const attr of attrs) {
+                if (!html.includes(attr)) {
+                  console.error('MISSING in ' + file + ': ' + attr);
+                  ok = false;
+                } else {
+                  console.log('✅ Found ' + attr + ' in ' + file);
+                }
+              }
+            }
+            if (!ok) process.exit(1);
+          "
+
+  # ── Job 2: API & Functional Tests ──────────────────────────────────────────
+  functional-tests:
+    name: Functional & API Tests
+    runs-on: ubuntu-latest
+    needs: lint
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Puppeteer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser
+          echo "PUPPETEER_EXECUTABLE_PATH=$(which chromium-browser)" >> $GITHUB_ENV
+
+      - name: Start application server
+        run: |
+          node server.js &
+          echo "APP_PID=$!" >> $GITHUB_ENV
+          # Wait for server to be ready
+          for i in $(seq 1 10); do
+            curl -sf http://localhost:3000/api/articles > /dev/null && echo "Server ready" && break
+            echo "Waiting for server... ($i/10)"
+            sleep 2
+          done
+
+      - name: Run API tests (no browser)
+        run: node -e "require('./tests/functional/api.test').run()"
+        env:
+          APP_URL: http://localhost:3000
+
+      - name: Run full functional test suite
+        run: node tests/functional/runner.js
+        env:
+          APP_URL: http://localhost:3000
+          PUPPETEER_EXECUTABLE_PATH: ${{ env.PUPPETEER_EXECUTABLE_PATH }}
+
+  # ── Job 3: Lighthouse Performance Audit ─────────────────────────────────────
+  lighthouse-audit:
+    name: Lighthouse Performance Audit
+    runs-on: ubuntu-latest
+    needs: lint
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser
+          echo "PUPPETEER_EXECUTABLE_PATH=$(which chromium-browser)" >> $GITHUB_ENV
+
+      - name: Start application server
+        run: |
+          node server.js &
+          sleep 5
+          curl -sf http://localhost:3000/api/articles > /dev/null && echo "Server ready"
+
+      - name: Create performance-reports directory
+        run: mkdir -p performance-reports
+
+      - name: Run Lighthouse audit — Articles page
+        run: node tests/performance/lighthouse-articles.test.js
+        env:
+          APP_URL: http://localhost:3000
+          PUPPETEER_EXECUTABLE_PATH: ${{ env.PUPPETEER_EXECUTABLE_PATH }}
+
+      - name: Run Lighthouse audit — Article detail page
+        run: node tests/performance/lighthouse-detail.test.js
+        env:
+          APP_URL: http://localhost:3000
+          PUPPETEER_EXECUTABLE_PATH: ${{ env.PUPPETEER_EXECUTABLE_PATH }}
+
+      - name: Upload Lighthouse JSON reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports-${{ github.run_number }}
+          path: performance-reports/
+          retention-days: 30
+
+      - name: Parse and display Lighthouse scores
+        if: always()
+        run: |
+          node -e "
+            const fs = require('fs');
+            const files = [
+              ['Articles Page', 'performance-reports/articles-lighthouse.json'],
+              ['Article Detail', 'performance-reports/article-detail-lighthouse.json'],
+            ];
+            let allPassed = true;
+            for (const [label, file] of files) {
+              if (!fs.existsSync(file)) { console.log(label + ': report not found'); continue; }
+              const lhr = JSON.parse(fs.readFileSync(file, 'utf8'));
+              const perf = Math.round(lhr.categories.performance.score * 100);
+              const a11y = Math.round(lhr.categories.accessibility.score * 100);
+              const fcp  = Math.round(lhr.audits['first-contentful-paint'].numericValue);
+              const lcp  = Math.round(lhr.audits['largest-contentful-paint'].numericValue);
+              const cls  = lhr.audits['cumulative-layout-shift'].numericValue.toFixed(3);
+              const tbt  = Math.round(lhr.audits['total-blocking-time'].numericValue);
+              console.log('');
+              console.log('=== ' + label + ' ===');
+              console.log('Performance  : ' + perf + (perf >= 85 ? ' ✅' : ' ❌ (< 85)'));
+              console.log('Accessibility: ' + a11y + (a11y >= 90 ? ' ✅' : ' ❌ (< 90)'));
+              console.log('FCP          : ' + fcp + 'ms' + (fcp <= 2000 ? ' ✅' : ' ❌ (> 2000ms)'));
+              console.log('LCP          : ' + lcp + 'ms' + (lcp <= 2500 ? ' ✅' : ' ❌ (> 2500ms)'));
+              console.log('CLS          : ' + cls + (parseFloat(cls) <= 0.1 ? ' ✅' : ' ❌ (> 0.1)'));
+              console.log('TBT          : ' + tbt + 'ms' + (tbt <= 300 ? ' ✅' : ' ❌ (> 300ms)'));
+              if (perf < 85 || a11y < 90) allPassed = false;
+            }
+            if (!allPassed) process.exit(1);
+          "
+
+  # ── Job 4: Docker build ──────────────────────────────────────────────────────
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: lint
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build app Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          target: app
+          tags: nexusnews:latest
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test Docker image
+        run: |
+          docker run -d --name nexusnews-ci -p 3000:3000 nexusnews:latest
+          sleep 8
+          RESP=$(curl -sf http://localhost:3000/api/articles | python3 -c "import sys,json; d=json.load(sys.stdin); print(len(d))")
+          echo "Articles returned: $RESP"
+          if [ "$RESP" -lt "20" ]; then
+            echo "❌ Expected at least 20 articles, got $RESP"
+            docker logs nexusnews-ci
+            exit 1
+          fi
+          echo "✅ Docker image smoke test passed — $RESP articles served"
+          docker stop nexusnews-ci
