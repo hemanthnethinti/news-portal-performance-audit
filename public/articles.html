@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Browse the latest breaking news and in-depth analysis from around the world. Technology, science, business, and more." />
+  <title>NexusNews — Latest Articles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────────────── -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav__inner">
+      <a href="/articles" class="nav__brand" aria-label="NexusNews home">
+        <span class="nav__brand-icon" aria-hidden="true">📰</span>
+        <span class="nav__brand-text">Nexus<span class="nav__brand-dot">News</span></span>
+      </a>
+      <div class="nav__links" role="menubar">
+        <a href="/articles" class="nav__link nav__link--active" role="menuitem">Home</a>
+        <a href="/articles" class="nav__link" role="menuitem">World</a>
+        <a href="/articles" class="nav__link" role="menuitem">Technology</a>
+        <a href="/articles" class="nav__link" role="menuitem">Science</a>
+      </div>
+      <a href="/articles" class="nav__cta">Subscribe</a>
+    </div>
+  </nav>
+
+  <!-- ── Hero / Search ───────────────────────────────────────── -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero__eyebrow" aria-label="Live updates indicator">
+        <span aria-hidden="true">🔴</span> Live Coverage
+      </div>
+      <h1 class="hero__title">Stay Informed with <span>NexusNews</span></h1>
+      <p class="hero__subtitle">Breaking news, in-depth analysis, and expert commentary from around the globe — all in one place.</p>
+
+      <!-- Search form -->
+      <form class="search-bar" role="search" id="search-form" aria-label="Search articles">
+        <label for="search-input" class="sr-only">Search articles</label>
+        <input
+          type="search"
+          id="search-input"
+          class="search-bar__input"
+          data-testid="search-input"
+          placeholder="Search topics, keywords, authors…"
+          aria-label="Search articles"
+          autocomplete="off"
+        />
+        <button
+          type="submit"
+          class="search-bar__btn"
+          id="search-button"
+          data-testid="search-button"
+          aria-label="Submit search"
+        >
+          Search
+        </button>
+      </form>
+
+      <!-- Quick stats -->
+      <div class="stats-bar" aria-label="Portal statistics">
+        <div class="stats-bar__item">
+          <span aria-hidden="true">📄</span>
+          <span><span class="stats-bar__num" id="article-count">—</span> Articles</span>
+        </div>
+        <div class="stats-bar__item">
+          <span aria-hidden="true">🌍</span>
+          <span><span class="stats-bar__num">12</span> Categories</span>
+        </div>
+        <div class="stats-bar__item">
+          <span aria-hidden="true">⚡</span>
+          <span>Updated Daily</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ─────────────────────────────────────────── -->
+  <main id="main-content">
+    <div class="container">
+
+      <!-- Category filter row -->
+      <div class="filter-row" id="filter-row" role="group" aria-label="Filter by category">
+        <button class="filter-btn active" data-category="all" type="button" aria-pressed="true">All</button>
+        <button class="filter-btn" data-category="World" type="button" aria-pressed="false">World</button>
+        <button class="filter-btn" data-category="Technology" type="button" aria-pressed="false">Technology</button>
+        <button class="filter-btn" data-category="Science" type="button" aria-pressed="false">Science</button>
+        <button class="filter-btn" data-category="Finance" type="button" aria-pressed="false">Finance</button>
+        <button class="filter-btn" data-category="Health" type="button" aria-pressed="false">Health</button>
+        <button class="filter-btn" data-category="Business" type="button" aria-pressed="false">Business</button>
+        <button class="filter-btn" data-category="Environment" type="button" aria-pressed="false">Environment</button>
+        <button class="filter-btn" data-category="Sports" type="button" aria-pressed="false">Sports</button>
+        <button class="filter-btn" data-category="Entertainment" type="button" aria-pressed="false">Entertainment</button>
+      </div>
+
+      <!-- Articles list -->
+      <section aria-label="Articles list">
+        <div
+          class="articles-grid"
+          id="articles-list"
+          data-testid="articles-list"
+          aria-live="polite"
+          aria-label="News articles"
+        >
+          <!-- Cards injected by JS -->
+          <!-- Skeleton placeholders shown while loading -->
+          <div class="skeleton-card" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line skeleton-line--long"></div><div class="skeleton skeleton-line skeleton-line--short"></div></div></div>
+          <div class="skeleton-card" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line skeleton-line--long"></div><div class="skeleton skeleton-line skeleton-line--short"></div></div></div>
+          <div class="skeleton-card" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line skeleton-line--long"></div><div class="skeleton skeleton-line skeleton-line--short"></div></div></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────────────── -->
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <span class="footer__brand">NexusNews</span>
+      <span class="footer__copy">© 2026 NexusNews. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="/js/articles.js" defer></script>
+</body>
+</html>
