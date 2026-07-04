@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Search NexusNews for articles, topics, authors, and more." />
+  <title>Search Results — NexusNews</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────────────── -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="container nav__inner">
+      <a href="/articles" class="nav__brand" aria-label="NexusNews home">
+        <span class="nav__brand-icon" aria-hidden="true">📰</span>
+        <span class="nav__brand-text">Nexus<span class="nav__brand-dot">News</span></span>
+      </a>
+      <div class="nav__links" role="menubar">
+        <a href="/articles" class="nav__link" role="menuitem">Home</a>
+        <a href="/articles" class="nav__link" role="menuitem">World</a>
+        <a href="/articles" class="nav__link" role="menuitem">Technology</a>
+        <a href="/articles" class="nav__link" role="menuitem">Science</a>
+      </div>
+      <a href="/articles" class="nav__cta">Subscribe</a>
+    </div>
+  </nav>
+
+  <!-- ── Search Hero ──────────────────────────────────────────── -->
+  <header class="container search-hero">
+    <p class="search-hero__label">Search Results for</p>
+    <h1 class="search-hero__query" aria-label="Searched query">
+      "<span id="search-query-display" data-testid="search-query-display" aria-live="polite"></span>"
+    </h1>
+
+    <!-- Refine search -->
+    <form class="search-bar" role="search" id="search-form" aria-label="Refine search" style="margin-bottom:24px; max-width:520px;">
+      <label for="search-input-refine" class="sr-only">Refine search</label>
+      <input
+        type="search"
+        id="search-input-refine"
+        class="search-bar__input"
+        placeholder="Search again…"
+        aria-label="Refine search query"
+        autocomplete="off"
+      />
+      <button
+        type="submit"
+        class="search-bar__btn"
+        aria-label="Submit new search"
+      >
+        Search
+      </button>
+    </form>
+
+    <!-- Result count meta -->
+    <div class="search-results-meta" role="status" aria-live="polite">
+      <span class="results-count-badge" id="results-count" data-testid="results-count" aria-label="Number of results">0 results</span>
+      <span id="results-timing" style="color: var(--clr-text-muted); font-size:0.85rem;"></span>
+    </div>
+  </header>
+
+  <!-- ── Results Grid ──────────────────────────────────────────── -->
+  <main id="main-content" class="container" style="padding-bottom: 80px;">
+
+    <div
+      id="search-results-list"
+      class="articles-grid"
+      data-testid="search-results-list"
+      aria-label="Search results"
+      aria-live="polite"
+    >
+      <!-- Result cards injected by JS -->
+    </div>
+
+    <!-- No-results state (hidden by default) -->
+    <div id="no-results" class="no-results" hidden aria-live="assertive">
+      <div class="no-results__icon" aria-hidden="true">🔍</div>
+      <h2 class="no-results__title">No results found</h2>
+      <p class="no-results__sub">
+        Try different keywords or <a href="/articles" style="color:var(--clr-accent);">browse all articles</a>.
+      </p>
+    </div>
+
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────────────── -->
+  <footer class="footer" role="contentinfo">
+    <div class="container footer__inner">
+      <span class="footer__brand">NexusNews</span>
+      <span class="footer__copy">© 2026 NexusNews. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <script src="/js/search.js" defer></script>
+</body>
+</html>
